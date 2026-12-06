@@ -25,7 +25,7 @@ const BOOT_FILE = join(ROOT, 'lib/index.js')
 const CHECK = process.argv.includes('--check')
 
 const CLIENT_ANCHOR = '\t\t\tif (pathname.startsWith(RULES.petPrefix) || pathname === "/pet") return true;\n'
-const BOOT_ANCHOR = 'return false}function sw(p)'
+const BOOT_ANCHOR = 'R.petPrefix'
 const CLIENT_BLOCK_RE = /^\t*\/\* wj-adapters:start \*\/\n[\s\S]*?^\t*\/\* wj-adapters:end \*\/\n/gm
 const BOOT_BLOCK_RE = /\/\*wj-adapters:start\*\/[\s\S]*?\/\*wj-adapters:end\*\//g
 
@@ -95,7 +95,10 @@ function applyAdapters(source, block, file) {
   }
   const at = stripped.indexOf(BOOT_ANCHOR)
   if (at === -1) throw new Error('boot anchor not found — upstream build changed')
-  return `${stripped.slice(0, at)}${block}${stripped.slice(at)}`
+  const tail = stripped.indexOf('return true;', at)
+  if (tail === -1) throw new Error('boot return anchor not found — upstream build changed')
+  const cut = tail + 'return true;'.length
+  return `${stripped.slice(0, cut)}${block}${stripped.slice(cut)}`
 }
 
 const adapters = await loadAdapters()
