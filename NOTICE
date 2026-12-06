@@ -48,6 +48,20 @@ Additions in 0.2.0:
     HMAC-derived device id shown in the panel instead of the cookie, /me and
     /level endpoints, and level-gated pairing control endpoints.
 
+Additions in 0.4.6:
+
+  - src/client/opencode-pill-gate.tsx: an adapter for dsh-opencode-go (the
+    third-party plugin is NOT modified). The composer usage pill it registers
+    into `conversation.input.right` — and the compact replacement pill
+    wj-dsh-mobile registers there — is now hidden in a composer unless that
+    session's selected model is an OpenCode-family provider (opencode,
+    opencode-go, opencode-free). The gate registers an invisible marker entry
+    in the same slot, reads the session selection through the host
+    `modelDirectories` service, and toggles a `data-wj-oc-gate` attribute on
+    the slot anchor; hide rules live in one small stylesheet. The sidebar
+    quota badge (account-level) and the pills' code/data path are untouched.
+    Inert when the host model-selection service is unavailable.
+
 The upstream deprecation notice still applies: the browser-facing remote control path this
 fork preserves is retired upstream in favour of @linxin666/dsh-remote-bridge
 (native phone app protocol).

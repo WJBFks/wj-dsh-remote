@@ -41,6 +41,7 @@ import { FenceNotice } from './FenceNotice.tsx'
 import { reportDailyHeartbeat } from './telemetry.ts'
 import { installPluginCard } from './plugin-card-seat.ts'
 import { createServedEntryForm } from './settings-entry-form.ts'
+import { installOpencodePillGate } from './opencode-pill-gate.tsx'
 
 // Portrait-touch adaptation of the official UI: installed under the plugin
 // lifecycle (apply) so disabling the plugin in cordis patch (disabled: true)
@@ -71,6 +72,14 @@ declare module '@deepseek-ai/dsh-client-ui-slots' {
      * package can register without depending on the sibling UI package.
      */
     'web-ui.plugin.item': { kind: 'list'; scope: 'root'; owner: SettingsPluginItemOwnerProps }
+    /**
+     * The composer's trailing-controls seat (host-declared in
+     * dsh-client-ui-conversation). dsh-opencode-go's usage pill and the
+     * wj-dsh-mobile replacement render here; this package contributes only
+     * the visibility gate (see opencode-pill-gate.tsx), spelled with the
+     * host's shape so registration needs no dependency on the UI package.
+     */
+    'conversation.input.right': { kind: 'list'; scope: 'session' }
   }
 }
 
@@ -236,6 +245,12 @@ export function apply(ctx: ClientContext): void {
       disposeEntry?.()
     }
   })
+
+  // OpenCode usage-pill gate (dsh-opencode-go adapter): the composer pill —
+  // the official one and the wj-dsh-mobile replacement — is hidden unless the
+  // session selected an OpenCode-family model. Registration-only, visibility
+  // via a CSS seam; inert when the host model-selection service is absent.
+  installOpencodePillGate(ctx)
 
   // Plugin configuration card: one staged form over the `wj-dsh-remote`
   // settings namespace, contributed to whichever plugin-card seat the running
